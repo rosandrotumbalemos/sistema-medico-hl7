@@ -1,0 +1,17 @@
+# API
+fastapi==0.111.0
+uvicorn[standard]==0.30.1
+python-multipart==0.0.9
+pydantic-settings==2.3.4
+
+# ML — CPU (para usar GPU: trocar por torch com índice CUDA)
+# CPU version (menor, funciona em qualquer máquina):
+torch==2.3.1
+torchvision==0.18.1
+
+# Processamento de imagem
+Pillow==10.3.0
+numpy==1.26.4
+
+# OpenCV (opcional — para CLAHE melhor; se não instalar, usa PIL)
+# opencv-python-headless==4.10.0.82

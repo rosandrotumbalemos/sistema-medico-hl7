@@ -1,0 +1,5 @@
+# Esta pasta guarda os pesos treinados dos modelos (.pt)
+# Os arquivos .pt NÃO são versionados no Git (grandes demais).
+# Coloque aqui após treinar:
+#   - unet_lungs.pt       (segmentador U-Net)
+#   - enhancer_xray.pt    (modelo de realce)
