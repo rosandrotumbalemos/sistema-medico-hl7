@@ -1,0 +1,29 @@
+# Variáveis de ambiente (nunca versionar senhas e tokens!)
+.env
+*.env
+
+# Arquivos de cache Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# Ambientes virtuais
+venv/
+.venv/
+env/
+
+# Logs
+*.log
+
+# Arquivos do sistema operacional
+.DS_Store
+Thumbs.db
+
+# Arquivos de IDE
+.vscode/
+.idea/
+*.swp
+
+# Arquivos temporários do projeto
+files.zip

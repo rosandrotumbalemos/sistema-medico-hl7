@@ -1,0 +1,47 @@
+# docker-compose.yml — Ambiente completo da E6 Ingest API
+#
+# Sobe dois serviços:
+#   1. postgres   → banco de dados PostgreSQL
+#   2. e6-ingest  → a própria API
+#
+# Para iniciar tudo: docker compose up -d
+# Para parar tudo:   docker compose down
+
+services:
+
+  # --- Banco de dados ---
+  postgres:
+    image: postgres:16-alpine
+    container_name: e6-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: e6_ingest
+    ports:
+      - "5432:5432"      # Acesso externo ao banco (útil para ferramentas como DBeaver)
+    volumes:
+      - postgres_data:/var/lib/postgresql/data   # Dados persistem entre reinicializações
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # --- E6 Ingest API ---
+  e6-ingest:
+    build: .
+    container_name: e6-ingest-api
+    env_file: .env
+    environment:
+      # Substitui o host do banco para usar o nome do serviço interno do Docker
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@postgres:5432/e6_ingest
+    ports:
+      - "8000:8000"      # Porta da API (acessível em http://localhost:8000)
+    depends_on:
+      postgres:
+        condition: service_healthy   # Só inicia após o banco estar pronto
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    # Volume nomeado: os dados do PostgreSQL ficam salvos mesmo após docker compose down
