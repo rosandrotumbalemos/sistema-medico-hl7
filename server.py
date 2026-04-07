@@ -84,7 +84,13 @@ class HL7MLLPListener:
                     continue
 
                 ctrl_id    = self._field(message, "MSH", 10)
-                msg_type   = self._field(message, "MSH", 9)
+                # MSH-9 pode ser "OUL^R22", "ORM^O01", "TSREQ", etc.
+                # Separamos tipo e evento para enviar corretamente ao Ingest API
+                msh9       = self._field(message, "MSH", 9)
+                if "^" in msh9:
+                    msg_type, event = msh9.split("^", 1)
+                else:
+                    msg_type, event = msh9, ""   # TSREQ, RSREQ não têm evento
                 patient_id = self._field(message, "PID", 3)
 
                 logger.info(
@@ -92,7 +98,7 @@ class HL7MLLPListener:
                     f"Ctrl: {ctrl_id} | Paciente: {patient_id}"
                 )
 
-                success = await self._forward_to_ingest(raw, msg_type, ctrl_id, patient_id)
+                success = await self._forward_to_ingest(raw, msg_type, event, ctrl_id, patient_id)
                 ack = self._build_ack(ctrl_id, accepted=success)
                 await self._write_mllp_frame(writer, ack)
 
@@ -194,6 +200,7 @@ class HL7MLLPListener:
         self,
         raw: bytes,
         msg_type: str,
+        event: str,
         ctrl_id: str,
         patient_id: str,
     ) -> bool:
@@ -203,12 +210,11 @@ class HL7MLLPListener:
         O ACK ao RIS/PACS é enviado independentemente do resultado.
         """
         payload = {
-            "raw_hl7": raw.decode("utf-8"),
-            "message_type": msg_type,
-            "message_control_id": ctrl_id,
-            "patient_id": patient_id,
-            "received_at": datetime.now(timezone.utc).isoformat(),
-            "source": "mllp_listener",
+            "raw":        raw.decode("utf-8"),
+            "msg_type":   msg_type,       # ex: "OUL", "OML", "ORU", "TSREQ"
+            "event":      event,          # ex: "R22", "O33", "R01" (vazio para TSREQ/RSREQ)
+            "control_id": ctrl_id,
+            "patient_id": patient_id or None,
         }
 
         try:

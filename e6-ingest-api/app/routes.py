@@ -25,10 +25,17 @@ from app.schemas import HL7IngestRequest, HL7IngestResponse, HL7MessageOut
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
-# Tipos de mensagem que esta API aceita (pode ser expandido futuramente)
+# Tipos de mensagem aceitos pelo sistema
+# Inclui os tipos padrão HL7 genérico e os tipos específicos do Biossays E6
 SUPPORTED_MESSAGES: dict[tuple[str, str], str] = {
-    ("ORU", "R01"): "Resultado de exame de imagem",
-    ("ORM", "O01"): "Pedido de exame",
+    # Formato Biossays E6 (conforme manual de interface)
+    ("OUL", "R22"): "Resultado de exame (Biossays E6)",
+    ("OML", "O33"): "Pedido de exame (Biossays E6)",
+    ("TSREQ", ""):  "Consulta de pedidos (Biossays E6)",
+    ("RSREQ", ""):  "Consulta de resultados (Biossays E6)",
+    # Formato HL7 genérico (RIS/PACS de imagem e outros)
+    ("ORU", "R01"): "Resultado de exame (HL7 genérico)",
+    ("ORM", "O01"): "Pedido de exame (HL7 genérico)",
 }
 
 
