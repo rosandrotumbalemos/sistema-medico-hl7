@@ -76,6 +76,12 @@ export interface Result {
   sending_facility: string | null;
   ml_status: MLStatus;
   ml_result: Record<string, unknown> | null;
+  // Campos da área médica
+  doctor_notes: string | null;
+  is_signed: 'S' | 'N';
+  signed_by: string | null;
+  signed_at: string | null;
+  is_manual: 'S' | 'N';
   created_at: string;
 }
 

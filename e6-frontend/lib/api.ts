@@ -103,11 +103,34 @@ export const exams = {
 // ---------------------------------------------------------------------------
 
 export const results = {
-  list: (params?: { limit?: number; offset?: number; ml_status?: string }) => {
+  list: (params?: { limit?: number; offset?: number; ml_status?: string; is_signed?: string; is_manual?: string }) => {
     const q = new URLSearchParams();
     if (params?.limit)     q.set('limit',     String(params.limit));
     if (params?.offset)    q.set('offset',    String(params.offset));
     if (params?.ml_status) q.set('ml_status', params.ml_status);
+    if (params?.is_signed) q.set('is_signed', params.is_signed);
+    if (params?.is_manual) q.set('is_manual', params.is_manual);
     return request<Result[]>(`/results?${q}`);
   },
+
+  get: (control_id: string) =>
+    request<Result>(`/results/${control_id}`),
+
+  update: (control_id: string, body: { doctor_notes?: string; observation_value?: string; exam_type_description?: string }) =>
+    request<Result>(`/results/${control_id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
+
+  createManual: (body: { patient_id: string; exam_type_code: string; exam_type_description: string; observation_value?: string; doctor_notes?: string }) =>
+    request<Result>('/results/manual', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+
+  sign: (control_id: string) =>
+    request<Result>(`/results/${control_id}/sign`, { method: 'POST' }),
+
+  unsign: (control_id: string) =>
+    request<Result>(`/results/${control_id}/unsign`, { method: 'POST' }),
 };

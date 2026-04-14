@@ -6,10 +6,11 @@ import { clearToken } from '@/lib/api';
 import { useRouter } from 'next/navigation';
 
 const navItems = [
-  { href: '/dashboard',  label: 'Dashboard',      icon: '🏠' },
-  { href: '/patients',   label: 'Pacientes',       icon: '👤' },
-  { href: '/exams',      label: 'Exames',          icon: '📋' },
-  { href: '/results',    label: 'Resultados',      icon: '📄' },
+  { href: '/dashboard',  label: 'Dashboard',        icon: '🏠' },
+  { href: '/patients',   label: 'Pacientes',         icon: '👤' },
+  { href: '/exams',      label: 'Exames',            icon: '📋' },
+  { href: '/results',    label: 'Resultados',        icon: '📄' },
+  { href: '/laudo',      label: 'Área Médica',       icon: '✍️' },
   { href: '/ml',         label: 'Análise de Imagem', icon: '🧠' },
 ];
 
